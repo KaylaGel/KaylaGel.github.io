@@ -152,6 +152,15 @@
       };
       const filters = document.querySelector('.filters');
       const emptyNote = document.querySelector('.filter-empty');
+      const bar = document.querySelector('.topbar');
+      const syncChrome = () => {
+        if (!bar || !filters || !window.matchMedia('(max-width: 900px)').matches) return;
+        const bottom = Math.ceil(bar.getBoundingClientRect().bottom + filters.getBoundingClientRect().height + 12);
+        document.documentElement.style.setProperty('--chrome-bottom', `${bottom}px`);
+        const mastEl = document.querySelector('.mast');
+        if (mastEl) delete mastEl.dataset.fit;
+      };
+      syncChrome();
       const setFilter = id => {
         filters.querySelectorAll('[data-filter]').forEach(button => {
           const on = button.dataset.filter === id;
@@ -263,7 +272,7 @@
           const rot = d * (narrow ? 0.03 : 0.045);
           card.dataset.ready = focused ? '1' : '0';
           card.classList.toggle('is-focus', Math.abs(d) < 0.28);
-          card.style.zIndex = String(12 + Math.round(d * 2) + (focus > 0.65 ? 24 : 0));
+          card.style.zIndex = String(6 + Math.round(focus * 10));
           card.style.opacity = shown.toFixed(3);
           card.style.pointerEvents = shown > 0.55 ? 'auto' : 'none';
           card.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${rot.toFixed(3)}rad) scale(${scale.toFixed(3)})`;
@@ -287,7 +296,7 @@
         raf = settled || document.hidden ? 0 : requestAnimationFrame(frame);
       };
       window.addEventListener('scroll', kick, { passive: true });
-      window.addEventListener('resize', kick);
+      window.addEventListener('resize', () => { syncChrome(); kick(); });
       document.addEventListener('visibilitychange', kick);
       kick();
     } else {

@@ -81,12 +81,27 @@ body.home .filter-empty {
 }
 @media (max-width: 900px) {
   body.home .filters {
-    top: max(52px, calc(env(safe-area-inset-top) + 48px));
-    left: 16px;
-    gap: 12px;
-    max-width: calc(100vw - 32px);
+    position: fixed;
+    z-index: 24;
+    top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+    left: 0;
+    right: 0;
+    gap: 14px;
+    max-width: none;
+    width: auto;
+    padding: 8px 16px 10px;
+    background: #000;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    touch-action: manipulation;
+    overscroll-behavior-x: contain;
   }
-  body.home .filters button { font-size: 12px; white-space: nowrap; flex: none; }
+  body.home .filters button {
+    font-size: 13px;
+    white-space: nowrap;
+    flex: none;
+    padding: 8px 0;
+  }
   body.home .filter-empty { left: 16px; }
 }
 
@@ -105,7 +120,7 @@ body.home .stage {
   min-height: 0;
   padding-top: 68px;
   overflow: clip;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
 }
 .stage {
   position: relative;
@@ -113,14 +128,14 @@ body.home .stage {
   height: 100dvh;
   min-height: 0;
   overflow: clip;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
 }
 .cluster {
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: clip;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
 }
 .mast {
   position: absolute;
@@ -574,12 +589,12 @@ body.is-detail .stage { transform: scale(0.985); filter: blur(1.5px); transition
     height: 100vh;
     height: 100dvh;
     overflow: clip;
-    touch-action: pan-y;
+    touch-action: pan-x pan-y;
   }
   .mast {
     right: max(16px, 3vw);
     left: auto;
-    top: max(104px, calc(env(safe-area-inset-top) + 92px));
+    top: var(--chrome-bottom, 172px);
     max-width: none;
     transform: none;
   }
@@ -647,7 +662,7 @@ body.is-detail .stage { transform: scale(0.985); filter: blur(1.5px); transition
   .print-name.is-long { font-size: 10px; }
   .cluster .card { width: min(148px, 42vw); }
   .mast {
-    top: max(112px, calc(env(safe-area-inset-top) + 100px));
+    top: var(--chrome-bottom, 172px);
     bottom: auto;
     right: max(16px, env(safe-area-inset-right));
     transform: none;
@@ -660,6 +675,8 @@ body.is-detail .stage { transform: scale(0.985); filter: blur(1.5px); transition
 @media (max-width: 380px) {
   .topbar { flex-wrap: wrap; row-gap: 6px; }
   .topbar nav { order: 3; flex: 1 0 100%; justify-content: flex-start; }
+  body.home .filters { top: calc(max(12px, env(safe-area-inset-top)) + 102px); }
+  .mast { top: var(--chrome-bottom, 230px); }
 }
 
 .scroll-hint {
