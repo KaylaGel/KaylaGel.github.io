@@ -39,6 +39,56 @@ h1, h2, p { margin-top: 0; }
 .talk { justify-self: end; }
 .topbar a { opacity: 0.92; }
 .topbar a:hover { opacity: 1; }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 22px;
+  padding: 0;
+}
+.filters button {
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0.48;
+}
+.filters button.is-on { opacity: 1; border-bottom-color: currentColor; }
+.filters button:hover { opacity: 1; }
+body.home .filters {
+  position: absolute;
+  z-index: 8;
+  top: 64px;
+  left: 28px;
+  flex-wrap: nowrap;
+  gap: 14px;
+  max-width: min(560px, calc(100vw - 56px));
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+body.home .filters::-webkit-scrollbar { display: none; }
+.filter-empty { margin: 0 0 18px; color: #bdbdbd; font-size: 14px; }
+body.home .filter-empty {
+  position: absolute;
+  z-index: 5;
+  left: 28px;
+  top: 42%;
+  margin: 0;
+}
+@media (max-width: 900px) {
+  body.home .filters {
+    top: max(52px, calc(env(safe-area-inset-top) + 48px));
+    left: 16px;
+    gap: 12px;
+    max-width: calc(100vw - 32px);
+  }
+  body.home .filters button { font-size: 12px; white-space: nowrap; flex: none; }
+  body.home .filter-empty { left: 16px; }
+}
 
 body.home .topbar {
   position: fixed;
@@ -73,7 +123,7 @@ body.home .stage {
   position: absolute;
   right: max(36px, 4vw);
   left: auto;
-  top: max(76px, 12vh);
+  top: max(108px, 14vh);
   z-index: 4;
   display: flex;
   width: max-content;
@@ -189,6 +239,78 @@ body.home .stage {
   color: var(--ink);
 }
 .print img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.print img[src="/westpac.png"],
+.detail-print.is-photo img[src="/westpac.png"] {
+  object-fit: contain;
+  object-position: center;
+  background: #fff;
+}
+.print img[src="/woolworths.png"],
+.detail-print.is-photo img[src="/woolworths.png"] {
+  object-fit: contain;
+  object-position: center;
+  background: #1e4923;
+}
+.print img[src="/tshirt.png"],
+.detail-print.is-photo img[src="/tshirt.png"] {
+  object-fit: contain;
+  object-position: center;
+  background: #fff;
+}
+.print img[src="/honours-capstone.jpg"] {
+  object-fit: contain;
+  object-position: center;
+  background: #fff;
+}
+.detail-print.is-photo:has(img[src="/honours-capstone.jpg"]) {
+  aspect-ratio: auto;
+  height: auto;
+  overflow: visible;
+  background: #fff;
+}
+.detail-print.is-photo:has(img[src="/honours-capstone.jpg"])::before {
+  content: none;
+  display: none;
+  padding-top: 0;
+}
+.detail-print.is-photo img[src="/honours-capstone.jpg"] {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  object-position: center;
+  background: #fff;
+}
+.print img[src="/glitched-logo.png"] {
+  object-fit: contain;
+  object-position: center;
+  background: #000;
+}
+.detail-print.is-photo:has(img[src="/glitched.jpg"]) {
+  aspect-ratio: auto;
+  height: auto;
+  overflow: visible;
+  background: #111;
+}
+.detail-print.is-photo:has(img[src="/glitched.jpg"])::before {
+  content: none;
+  display: none;
+  padding-top: 0;
+}
+.detail-print.is-photo img[src="/glitched.jpg"] {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  object-position: center;
+  background: #111;
+}
 .print-year {
   position: absolute;
   top: 8px;
@@ -253,10 +375,23 @@ body.home .stage {
 .detail-sheet {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
-  gap: 36px;
-  width: min(860px, 100%);
-  padding: 36px;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  grid-template-areas:
+    "kicker kicker"
+    "title title"
+    "role role"
+    "photo body";
+  column-gap: 28px;
+  row-gap: 6px;
+  align-items: start;
+  width: min(920px, 100%);
+  min-height: 0;
+  max-height: calc(100dvh - 56px);
+  padding: 28px 36px 36px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   background: #0c0c0c;
   color: #fff;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
@@ -265,17 +400,34 @@ body.home .stage {
 }
 .detail.is-open .detail-sheet { transform: none; }
 .detail-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  justify-self: end;
+  align-self: start;
+  width: max-content;
+  height: max-content;
+  margin: 0;
+  padding: 6px 0 6px 12px;
   border: 0;
-  background: transparent;
+  background: #0c0c0c;
   cursor: pointer;
   font-size: 13px;
 }
 .detail-print[hidden] { display: none; }
-.detail-sheet:has(.detail-print[hidden]) { grid-template-columns: 1fr; }
+.detail-sheet:has(.detail-print[hidden]) {
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "kicker"
+    "title"
+    "role"
+    "body";
+}
 .detail-print {
+  grid-area: photo;
+  align-self: start;
   aspect-ratio: 4 / 5;
   background: var(--paper, #fff);
   color: var(--ink, #111);
@@ -287,26 +439,39 @@ body.home .stage {
   line-height: 0.9;
   letter-spacing: -0.04em;
 }
-.detail-kicker { margin-bottom: 10px; color: #bdbdbd; font-size: 13px; }
+.detail-kicker {
+  grid-area: kicker;
+  margin-bottom: 10px;
+  padding-right: 72px;
+  color: #bdbdbd;
+  font-size: 13px;
+}
 .detail-copy h2 {
+  grid-area: title;
+  min-width: 0;
   margin-bottom: 8px;
   font-family: 'Archivo Black', Impact, sans-serif;
   font-size: clamp(36px, 5vw, 64px);
   font-weight: 400;
-  line-height: 0.9;
+  line-height: 0.92;
   letter-spacing: -0.04em;
 }
 .detail-print.is-photo {
   position: relative;
+  align-self: start;
+  justify-self: stretch;
   aspect-ratio: auto;
-  align-self: stretch;
   width: 100%;
-  height: 100%;
-  min-height: 240px;
+  height: auto;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   display: block;
   background: #161616;
+}
+.detail-print.is-photo::before {
+  content: "";
+  display: block;
+  padding-top: 125%;
 }
 .detail-print.is-photo img {
   position: absolute;
@@ -324,14 +489,16 @@ body.home .stage {
   line-height: 1.12;
   letter-spacing: -0.03em;
 }
-.detail-role { margin-bottom: 18px; color: #d0d0d0; }
+.detail-role { grid-area: role; margin-bottom: 18px; color: #d0d0d0; }
 .detail-role:empty { display: none; }
 .detail-body .detail-roleline { margin-bottom: 4px; }
 .detail-body .detail-roleline strong { font-weight: 600; }
-.detail-body { max-width: 38rem; font-size: 16px; line-height: 1.6; color: #eee; }
+.detail-copy { display: contents; }
+.detail-body { grid-area: body; max-width: 38rem; min-width: 0; font-size: 16px; line-height: 1.6; color: #eee; overflow-wrap: break-word; }
 .detail-body p { margin: 0 0 14px; }
-.detail-body ul { margin: 0 0 14px; padding-left: 1.15em; }
-.detail-body li { margin: 0 0 6px; }
+.detail-body ul { margin: 0 0 14px; padding-left: 1.35em; list-style: disc outside; overflow-wrap: break-word; }
+.detail-body li { margin: 0 0 10px; }
+.detail-body li:last-child { margin-bottom: 0; }
 .detail-body a { border-bottom: 1px solid currentColor; }
 .detail-links { display: flex; gap: 6px; align-items: center; }
 .detail-links .social { display: grid; place-items: center; width: 32px; height: 32px; }
@@ -407,7 +574,7 @@ body.is-detail .stage { transform: scale(0.985); filter: blur(1.5px); transition
   .mast {
     right: max(16px, 3vw);
     left: auto;
-    top: max(68px, 10vh);
+    top: max(104px, calc(env(safe-area-inset-top) + 92px));
     max-width: none;
     transform: none;
   }
@@ -419,10 +586,20 @@ body.is-detail .stage { transform: scale(0.985); filter: blur(1.5px); transition
   .detail { padding: 0; align-items: stretch; }
   .detail-sheet {
     grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-areas:
+      "kicker"
+      "title"
+      "role"
+      "photo"
+      "body";
+    column-gap: 0;
+    row-gap: 12px;
     width: 100%;
     max-height: 100dvh;
-    overflow: auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
     padding: max(56px, calc(env(safe-area-inset-top) + 44px)) 20px max(24px, env(safe-area-inset-bottom));
   }
   .detail-close {
@@ -431,17 +608,19 @@ body.is-detail .stage { transform: scale(0.985); filter: blur(1.5px); transition
     right: max(8px, env(safe-area-inset-right));
     width: 44px;
     height: 44px;
+    background: #0c0c0c;
   }
   .detail-copy h2 { font-size: clamp(32px, 9vw, 48px); }
-  .detail-print { max-height: 180px; }
+  .detail-print { width: min(320px, 100%); max-height: none; justify-self: start; }
+  .detail-print:not(.is-photo) { max-height: 180px; }
   .detail-print.is-photo {
     display: block;
-    width: min(240px, 72vw);
+    align-self: start;
+    width: min(320px, 100%);
     height: auto;
-    min-height: 0;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: auto;
     max-height: none;
-    overflow: hidden;
+    overflow: visible;
   }
   .detail-print.is-photo img {
     position: absolute;
@@ -463,7 +642,7 @@ body.is-detail .stage { transform: scale(0.985); filter: blur(1.5px); transition
   .print-name.is-long { font-size: 10px; }
   .cluster .card { width: min(148px, 42vw); }
   .mast {
-    top: max(72px, calc(env(safe-area-inset-top) + 60px));
+    top: max(112px, calc(env(safe-area-inset-top) + 100px));
     bottom: auto;
     right: max(16px, env(safe-area-inset-right));
     transform: none;
@@ -527,4 +706,74 @@ body.is-detail .scroll-hint-chevron { animation: none; }
   .card { opacity: 1; }
   .card-float { animation: none; }
   .scroll-hint, .scroll-hint-chevron { animation: none; transition: none; }
+}
+
+.detail-print.is-photo.is-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  aspect-ratio: auto;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+}
+.detail-print.is-photo.is-pair::before {
+  content: none;
+  display: none;
+  padding-top: 0;
+}
+.detail-print.is-photo.is-pair img {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  max-height: none;
+  object-fit: cover;
+  object-position: center 22%;
+}
+.detail-print.is-photo.is-pair img + img {
+  aspect-ratio: 1024 / 713;
+  object-position: center center;
+}
+.print img[src="/schooners-pub.jpg"] {
+  object-fit: cover;
+  object-position: center;
+}
+.detail-print.is-photo.is-pair img[src="/schooners-pub.jpg"],
+.detail-print.is-photo.is-pair img[src="/schooners-talk.jpg"] {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 768 / 1024;
+  object-fit: cover;
+  object-position: center;
+}
+.detail-print.is-photo.is-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  aspect-ratio: auto;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+}
+.detail-print.is-photo.is-gallery::before {
+  content: none;
+  display: none;
+  padding-top: 0;
+}
+.detail-print.is-photo.is-gallery img {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  max-height: none;
+  object-fit: contain;
+  object-position: center center;
+  background: #161616;
 }

@@ -27,14 +27,20 @@
       role.textContent = data.role || '';
       if (data.html) body.innerHTML = data.html;
       else body.textContent = data.body || '';
-      print.classList.remove('is-photo', 'is-long');
-      if (data.image) {
+      print.classList.remove('is-photo', 'is-long', 'is-pair', 'is-gallery');
+      const listed = String(data.images || '').split(',').map(item => item.trim()).filter(Boolean);
+      const photos = listed.length ? listed : [data.image, data.image2].filter(Boolean);
+      if (photos.length) {
         print.hidden = false;
         print.classList.add('is-photo');
-        const photo = document.createElement('img');
-        photo.src = data.image;
-        photo.alt = data.imageAlt || '';
-        print.replaceChildren(photo);
+        if (photos.length === 2) print.classList.add('is-pair');
+        if (photos.length > 2) print.classList.add('is-gallery');
+        print.replaceChildren(...photos.map((src, index) => {
+          const photo = document.createElement('img');
+          photo.src = src;
+          photo.alt = index ? '' : (data.imageAlt || '');
+          return photo;
+        }));
       } else if (data.paper) {
         print.hidden = false;
         print.style.setProperty('--paper', data.paper);
@@ -54,7 +60,7 @@
       card.addEventListener('click', () => {
         if (card.dataset.ready === '0') {
           const run = document.querySelector('.home-run');
-          const home = [...document.querySelectorAll('#work .card')];
+          const home = [...document.querySelectorAll('#work .card')].filter(item => !item.hidden);
           const index = home.indexOf(card);
           const span = Math.max(home.length - 1, 1);
           const distance = Math.max(1, run.offsetHeight - window.innerHeight);
@@ -71,6 +77,8 @@
           ink: card.dataset.ink,
           name: card.dataset.name,
           image: card.dataset.image || '',
+          image2: card.dataset['image-2'] || '',
+          images: card.dataset.images || '',
           imageAlt: card.dataset.name || ''
         }, card);
       });
@@ -100,7 +108,7 @@
     const aboutSource = document.getElementById('about-source');
     const openAbout = () => {
       if (!aboutSource) return;
-      open({ title: 'About', kicker: 'Kayla Gelman', html: aboutSource.innerHTML, image: '/kayla.jpg', imageAlt: 'Kayla Gelman' }, aboutLink);
+      open({ title: 'About', kicker: 'Kayla Gelman', html: aboutSource.innerHTML, image: '/kayla.jpg?v=2', imageAlt: 'Kayla Gelman' }, aboutLink);
     };
     aboutLink?.addEventListener('click', event => {
       event.preventDefault();
@@ -112,8 +120,8 @@
     const run = document.querySelector('.home-run');
     if (cluster && run) {
       const homeCards = [...cluster.querySelectorAll('.card')];
-      const count = homeCards.length;
-      const span = Math.max(count - 1, 1);
+      const shownCards = () => homeCards.filter(card => !card.hidden);
+      let span = Math.max(shownCards().length - 1, 1);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const fine = window.matchMedia('(pointer: fine)').matches;
       let target = 0;
@@ -142,6 +150,29 @@
       const kick = () => {
         if (!raf && !document.hidden) raf = requestAnimationFrame(frame);
       };
+      const filters = document.querySelector('.filters');
+      const emptyNote = document.querySelector('.filter-empty');
+      const setFilter = id => {
+        filters.querySelectorAll('[data-filter]').forEach(button => {
+          const on = button.dataset.filter === id;
+          button.classList.toggle('is-on', on);
+          button.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        homeCards.forEach(card => { card.hidden = id !== 'all' && card.dataset.category !== id; });
+        const steps = Math.max(shownCards().length - 1, 0);
+        span = Math.max(steps, 1);
+        run.style.setProperty('--steps', String(steps));
+        if (emptyNote) emptyNote.hidden = shownCards().length > 0;
+        current = 0;
+        target = 0;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        kick();
+      };
+      filters?.addEventListener('click', event => {
+        const button = event.target.closest('[data-filter]');
+        if (!button || detail.classList.contains('is-open')) return;
+        setFilter(button.dataset.filter);
+      });
       if (!reduce && fine) {
         window.addEventListener('pointermove', event => {
           px = event.clientX / window.innerWidth - 0.5;
@@ -189,7 +220,10 @@
           }
         }
         const mast = mastEl?.getBoundingClientRect();
-        const sample = homeCards[0];
+        const active = shownCards();
+        span = Math.max(active.length - 1, 1);
+        if (!active.length) return;
+        const sample = active[0];
         const baseW = sample.offsetWidth || 148;
         const baseH = sample.offsetHeight || baseW * 1.28;
         const nameL = mast ? mast.left - view.left : view.width * 0.5;
@@ -205,7 +239,7 @@
         const pitch = rowW / visible;
         const fitScale = Math.min(narrow ? 0.95 : 1.2, (pitch / baseW) * 1.05);
         const rowY = nameBottom + baseH * fitScale * 0.55 + (narrow ? 14 : 22);
-        homeCards.forEach((card, i) => {
+        active.forEach((card, i) => {
           const d = i - current;
           const focus = Math.max(0, 1 - Math.abs(d));
           const scale = fitScale * (0.94 + focus * 0.1);
@@ -256,6 +290,21 @@
       window.addEventListener('resize', kick);
       document.addEventListener('visibilitychange', kick);
       kick();
+    } else {
+      const filters = document.querySelector('.filters');
+      const emptyNote = document.querySelector('.filter-empty');
+      filters?.addEventListener('click', event => {
+        const button = event.target.closest('[data-filter]');
+        if (!button) return;
+        const id = button.dataset.filter;
+        filters.querySelectorAll('[data-filter]').forEach(item => {
+          const on = item.dataset.filter === id;
+          item.classList.toggle('is-on', on);
+          item.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        cards.forEach(card => { card.hidden = id !== 'all' && card.dataset.category !== id; });
+        if (emptyNote) emptyNote.hidden = cards.some(card => !card.hidden);
+      });
     }
   });
 })();
