@@ -104,20 +104,23 @@ body.home .stage {
   height: 100dvh;
   min-height: 0;
   padding-top: 68px;
-  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y;
 }
 .stage {
   position: relative;
   height: 100vh;
   height: 100dvh;
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y;
 }
 .cluster {
   position: absolute;
   inset: 0;
   z-index: 1;
-  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y;
 }
 .mast {
   position: absolute;
@@ -368,9 +371,10 @@ body.home .stage {
   padding: 28px;
   visibility: hidden;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.45s ease, visibility 0.45s ease;
 }
-.detail.is-open { visibility: visible; opacity: 1; }
+.detail.is-open { visibility: visible; opacity: 1; pointer-events: auto; }
 .detail-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.62); }
 .detail-sheet {
   position: relative;
@@ -569,7 +573,8 @@ body.is-detail .stage { transform: scale(0.985); filter: blur(1.5px); transition
     position: sticky;
     height: 100vh;
     height: 100dvh;
-    overflow: hidden;
+    overflow: clip;
+    touch-action: pan-y;
   }
   .mast {
     right: max(16px, 3vw);
