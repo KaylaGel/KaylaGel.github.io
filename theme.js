@@ -277,6 +277,19 @@
           card.style.pointerEvents = shown > 0.55 ? 'auto' : 'none';
           card.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${rot.toFixed(3)}rad) scale(${scale.toFixed(3)})`;
         });
+        if (hint && !hintDismissed) {
+          if (narrow) {
+            const bottoms = active.filter(card => parseFloat(card.style.opacity) > 0.2).map(card => card.getBoundingClientRect().bottom);
+            const lowest = bottoms.length ? Math.max(...bottoms) : nameBottom;
+            const hintH = hint.offsetHeight || 36;
+            const floor = window.innerHeight - hintH - 24;
+            hint.style.top = `${Math.max(0, Math.min(lowest + 16, floor))}px`;
+            hint.style.bottom = 'auto';
+          } else {
+            hint.style.top = '';
+            hint.style.bottom = '';
+          }
+        }
       };
       window.addEventListener('keydown', event => {
         if (detail.classList.contains('is-open')) return;

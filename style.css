@@ -683,7 +683,7 @@ body.is-detail .stage { transform: scale(0.985); filter: blur(1.5px); transition
   position: absolute;
   left: 50%;
   bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
-  z-index: 6;
+  z-index: 22;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -717,7 +717,13 @@ body.is-detail .scroll-hint {
 body.is-detail .scroll-hint-chevron { animation: none; }
 @media (max-width: 700px) {
   .scroll-hint {
-    bottom: max(42px, calc(env(safe-area-inset-bottom) + 34px));
+    position: fixed;
+    z-index: 22;
+    bottom: auto;
+    padding: 8px 12px 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
     font-size: 10px;
     letter-spacing: 0.16em;
   }
