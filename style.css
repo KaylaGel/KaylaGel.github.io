@@ -769,6 +769,17 @@ body.is-detail .scroll-hint-chevron { animation: none; }
   object-fit: cover;
   object-position: center;
 }
+.detail-print.is-photo.is-pair img[src="/glitched.jpg"] {
+  aspect-ratio: 1024 / 681;
+  object-fit: contain;
+  object-position: center;
+  background: #111;
+}
+.detail-print.is-photo.is-pair img[src="/glitched-talk.jpg"] {
+  aspect-ratio: 768 / 1024;
+  object-fit: cover;
+  object-position: center;
+}
 .detail-print.is-photo.is-pair img[src="/schooners-pub.jpg"],
 .detail-print.is-photo.is-pair img[src="/schooners-talk.jpg"] {
   position: relative;
